@@ -23,16 +23,23 @@ pipeline {
 
         stage('Terraform Init') {
             steps {
-                sh 'terraform init'
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'aws-credentials',
+                        usernameVariable: 'AWS_ACCESS_KEY_ID',
+                        passwordVariable: 'AWS_SECRET_ACCESS_KEY'
+                    )
+                ]) {
+                    sh 'terraform init'
+                }
             }
         }
 
-       stage('Terraform Format') {
-    steps {
-        sh 'terraform fmt -recursive'
-        sh 'terraform fmt -check -recursive'
-    }
-}
+        stage('Terraform Format') {
+            steps {
+                sh 'terraform fmt -recursive'
+                sh 'terraform fmt -check -recursive'
+            }
         }
 
         stage('Terraform Validate') {
