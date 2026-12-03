@@ -1,6 +1,6 @@
 
-aws_region   = "ap-south-1"
-ami_id       = "YOUR_AMAZON_LINUX_2023_AMI_ID"
+aws_region   = "us-west-2"
+ami_id       = "ami-0fd83bac0b1385118"
 instance_type = "t2.micro"
-key_name     = "YOUR_KEY_PAIR_NAME"
-my_ip        = "YOUR_PUBLIC_IP/32"
+key_name     = "pa"
+my_ip        = "223.238.175.34"
