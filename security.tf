@@ -1,4 +1,3 @@
-
 resource "aws_security_group" "public_sg" {
   name        = "public-ec2-sg"
   description = "Public EC2 security group"
