@@ -2,12 +2,16 @@
 pipeline {
     agent any
 
+    environment {
+        AWS_DEFAULT_REGION = 'us-west-2'
+    }
+
     stages {
 
         stage('Git Checkout') {
             steps {
-                git branch: 'main',
-                url: 'https://github.com/piyushhhh983/piyush.git'
+                echo 'Downloading code from GitHub'
+                checkout scm
             }
         }
 
@@ -23,6 +27,12 @@ pipeline {
             }
         }
 
+        stage('Terraform Format') {
+            steps {
+                sh 'terraform fmt -check -recursive'
+            }
+        }
+
         stage('Terraform Validate') {
             steps {
                 sh 'terraform validate'
@@ -31,15 +41,46 @@ pipeline {
 
         stage('Terraform Plan') {
             steps {
-                sh 'terraform plan'
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'aws-credentials',
+                        usernameVariable: 'AWS_ACCESS_KEY_ID',
+                        passwordVariable: 'AWS_SECRET_ACCESS_KEY'
+                    )
+                ]) {
+                    sh 'terraform plan -out=tfplan'
+                }
+            }
+        }
+
+        stage('Approval') {
+            steps {
+                input message: 'Approve AWS Infrastructure Creation?'
             }
         }
 
         stage('Terraform Apply') {
             steps {
-                input message: 'Do you want to create EC2?'
-                sh 'terraform apply -auto-approve'
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'aws-credentials',
+                        usernameVariable: 'AWS_ACCESS_KEY_ID',
+                        passwordVariable: 'AWS_SECRET_ACCESS_KEY'
+                    )
+                ]) {
+                    sh 'terraform apply -auto-approve tfplan'
+                }
             }
+        }
+    }
+
+    post {
+        success {
+            echo 'Terraform Deployment Successful!'
+        }
+
+        failure {
+            echo 'Terraform Deployment Failed!'
         }
     }
 }
