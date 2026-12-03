@@ -1,4 +1,3 @@
-
 resource "aws_subnet" "public" {
   count = 2
 
