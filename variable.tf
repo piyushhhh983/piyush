@@ -2,7 +2,7 @@
 variable "aws_region" {
   description = "AWS Region"
   type        = string
-  default     = "ap-south-1"
+  default     = "us-west-2"
 }
 
 variable "vpc_cidr" {
@@ -21,11 +21,9 @@ variable "private_subnet_cidr" {
 }
 
 variable "availability_zones" {
-  type = list(string)
-  default = [
-    "ap-south-1a",
-    "ap-south-1b"
-  ]
+  description = "Availability Zones for subnets"
+  type        = list(string)
+  default     = ["us-west-2a", "us-west-2b"]
 }
 
 variable "instance_type" {
